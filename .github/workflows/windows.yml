@@ -41,3 +41,18 @@ jobs:
         run: make -j$(nproc) && ls -l build/savagewind.exe build/savagewind.dll.a
       - name: CPU target checks (synthetic hardware)
         run: make test-game-cpu
+      - name: Hide console window (GUI subsystem)
+        shell: pwsh
+        run: |
+          $p = (Resolve-Path "build/savagewind.exe").Path
+          $b = [System.IO.File]::ReadAllBytes($p)
+          $pe = [BitConverter]::ToInt32($b, 0x3C)
+          if ($b[$pe] -eq 0x50 -and $b[$pe + 1] -eq 0x45 -and [BitConverter]::ToUInt16($b, $pe + 92) -eq 3) {
+            $b[$pe + 92] = 2
+            [System.IO.File]::WriteAllBytes($p, $b)
+          }
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: savagewind-windows
+          path: build/savagewind.exe
