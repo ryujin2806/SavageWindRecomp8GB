@@ -962,7 +962,7 @@ static VkDescriptorSet vk_alloc_set_one(VkDescriptorSetLayout layout, int count,
 // ================================================================== transient memory ring
 // 64 MB host-visible chunks (device-local when the GPU exposes resizable BAR); a chunk is reused once every
 // submission that allocated from it has completed.
-#define CHUNK_SIZE (64ull << 20)
+#define CHUNK_SIZE (16ull << 20)
 typedef struct { VkBuffer buf; VmaAllocation mem; uint8_t *ptr; uint64_t size, used, seq; } Chunk;
 static Chunk *chunks;
 static int nchunks, active = -1;
